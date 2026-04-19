@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PaperReader" />
+  <meta name="theme-color" content="#01696f" />
+  <title>Paper Math Audio Reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=zodiak@400,700&display=swap" rel="stylesheet">
+  <style>
+    :root,[data-theme="light"]{
+      --text-xs:clamp(.75rem,.7rem + .25vw,.875rem);--text-sm:clamp(.875rem,.8rem + .35vw,1rem);
+      --text-base:clamp(1rem,.95rem + .25vw,1.125rem);--text-lg:clamp(1.125rem,1rem + .75vw,1.5rem);
+      --text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);
+      --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.5rem;--s8:2rem;--s12:3rem;
+      --bg:#f7f6f2;--surf:#f9f8f5;--surf2:#fbfbf9;--surfoff:#f3f0ec;
+      --bdr:rgba(40,37,29,.12);--tx:#28251d;--txm:#64615c;--txf:#9a968f;--txi:#f9f8f4;
+      --pri:#01696f;--prih:#0c4e54;--prihlt:#dce8e6;--warn:#964219;--warnhlt:#efe0d4;
+      --rsm:.5rem;--rmd:.85rem;--rlg:1.2rem;--rxl:1.5rem;--rful:9999px;
+      --shsm:0 1px 2px rgba(24,20,12,.06);--shmd:0 10px 30px rgba(24,20,12,.08);
+      --fd:'Zodiak',Georgia,serif;--fb:'Satoshi',Inter,sans-serif;
+      --ease:180ms cubic-bezier(.16,1,.3,1);
+    }
+    [data-theme="dark"]{
+      --bg:#171614;--surf:#1c1b19;--surf2:#201f1d;--surfoff:#24221f;
+      --bdr:rgba(213,212,207,.12);--tx:#d6d4cf;--txm:#a3a09a;--txf:#74706a;--txi:#171614;
+      --pri:#57a4ad;--prih:#76bbc2;--prihlt:#263234;--warn:#cf8d61;--warnhlt:#43362c;
+      --shsm:0 1px 2px rgba(0,0,0,.24);--shmd:0 14px 40px rgba(0,0,0,.34);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{-webkit-text-size-adjust:none;text-size-adjust:none;scroll-behavior:smooth}
+    body{
+      min-height:100dvh;font-family:var(--fb);font-size:var(--text-base);line-height:1.6;
+      color:var(--tx);
+      background:
+        radial-gradient(circle at top right,color-mix(in srgb,var(--pri) 10%,transparent),transparent 35%),
+        linear-gradient(180deg,var(--bg),var(--surf));
+    }
+    button,input,select,textarea{font:inherit;color:inherit}
+    button{border:none;cursor:pointer}
+    .app{width:min(1100px,calc(100% - 1.25rem));margin:0 auto;padding:var(--s4) 0 var(--s12);display:grid;gap:var(--s4)}
+    .shell{display:grid;gap:var(--s4);grid-template-columns:1fr}
+    .card{
+      background:color-mix(in srgb,var(--surf) 90%,transparent);
+      border:1px solid var(--bdr);border-radius:var(--rxl);
+      box-shadow:var(--shsm);backdrop-filter:blur(12px)
+    }
+    .topbar{padding:var(--s4);display:flex;align-items:center;justify-content:space-between;gap:var(--s4)}
+    .brand{display:flex;align-items:center;gap:var(--s3);min-width:0}
+    .logo{
+      width:2.75rem;height:2.75rem;border-radius:.9rem;flex:0 0 auto;
+      background:linear-gradient(180deg,var(--prihlt),color-mix(in srgb,var(--pri) 14%,var(--surf)));
+      display:grid;place-items:center;color:var(--pri)
+    }
+    .brand h1{font-family:var(--fd);font-size:var(--text-xl);line-height:1;letter-spacing:-.03em}
+    .brand p{font-size:var(--text-sm);color:var(--txm)}
+    .icon-btn{
+      min-width:2.75rem;min-height:2.75rem;border-radius:var(--rful);
+      background:var(--surfoff);border:1px solid var(--bdr);display:grid;place-items:center
+    }
+    .hero,.panel{padding:var(--s5);display:grid;gap:var(--s4)}
+    .hero-grid{display:grid;gap:var(--s4)}
+    .section-title{font-size:var(--text-lg);font-weight:700}
+    .lead,.subtle{color:var(--txm)}
+    .subtle{font-size:var(--text-sm)}
+    .pill-row{display:flex;flex-wrap:wrap;gap:var(--s2)}
+    .pill{
+      font-size:var(--text-xs);padding:.45rem .7rem;border-radius:var(--rful);
+      background:var(--surfoff);border:1px solid var(--bdr)
+    }
+    .upload-grid{display:grid;gap:var(--s3)}
+    .dropzone{
+      border:1.5px dashed color-mix(in srgb,var(--pri) 35%,#aaa);
+      border-radius:var(--rlg);padding:var(--s5);
+      background:linear-gradient(180deg,color-mix(in srgb,var(--prihlt) 75%,transparent),transparent);
+      display:grid;gap:var(--s3)
+    }
+    .dropzone strong{font-size:var(--text-lg)}
+    .file-input{display:none}
+    textarea{
+      width:100%;min-height:11rem;resize:vertical;padding:var(--s4);
+      border-radius:var(--rlg);border:1px solid var(--bdr);background:var(--surf2)
+    }
+    .btn-row,.transport{display:flex;flex-wrap:wrap;gap:var(--s2)}
+    .btn{
+      min-height:2.8rem;padding:.72rem 1rem;border-radius:var(--rful);
+      font-size:var(--text-sm);font-weight:700;
+      background:var(--surfoff);border:1px solid var(--bdr);
+      transition:transform var(--ease),background var(--ease),color var(--ease),border-color var(--ease);
+      display:inline-flex;align-items:center;justify-content:center;gap:.4rem
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn-primary{background:var(--pri);color:var(--txi);border-color:transparent}
+    .btn-primary:hover{background:var(--prih)}
+    .stats{display:grid;gap:var(--s3);grid-template-columns:repeat(3,minmax(0,1fr))}
+    .stat{
+      padding:var(--s4);border-radius:var(--rlg);
+      background:var(--surfoff);border:1px solid var(--bdr)
+    }
+    .stat span{display:block;font-size:var(--text-xs);color:var(--txm);margin-bottom:var(--s1)}
+    .stat strong{font-size:var(--text-lg)}
+    .ctrl-grid{display:grid;gap:var(--s3);grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ctrl{display:grid;gap:var(--s2)}
+    .ctrl label{font-size:var(--text-sm);color:var(--txm);font-weight:700}
+    input[type="range"],select{
+      width:100%;min-height:2.8rem;border-radius:var(--rmd);
+      border:1px solid var(--bdr);background:var(--surf2);padding:.65rem .85rem
+    }
+    input[type="range"]{padding:0}
+    .eq-stage{position:sticky;top:var(--s4);overflow:hidden}
+    .eq-box{
+      padding:var(--s5);min-height:min(40dvh,24rem);display:grid;place-items:center;text-align:center;
+      background:
+        linear-gradient(180deg,color-mix(in srgb,var(--prihlt) 82%,transparent),transparent),
+        var(--surf);
+      border-radius:var(--rxl)
+    }
+    .eq-box .ph{display:grid;gap:var(--s2);color:var(--txm)}
+    .eq-box .ph strong{font-family:var(--fd);font-size:var(--text-xl);color:var(--tx)}
+    .eq-meta{
+      display:flex;justify-content:space-between;gap:var(--s3);align-items:center;
+      margin-top:var(--s3);font-size:var(--text-sm);color:var(--txm)
+    }
+    .eq-chip{
+      padding:.45rem .75rem;border-radius:var(--rful);
+      background:var(--warnhlt);color:var(--warn);font-weight:700;font-size:var(--text-xs)
+    }
+    .timeline{display:grid;gap:var(--s2);max-height:26rem;overflow:auto;padding-right:2px}
+    .titem{
+      padding:var(--s3) var(--s4);border-radius:var(--rlg);
+      background:var(--surf2);border:1px solid var(--bdr);
+      cursor:pointer;text-align:left;
+      transition:background var(--ease),border-color var(--ease)
+    }
+    .titem.active{
+      border-color:color-mix(in srgb,var(--pri) 45%,transparent);
+      background:color-mix(in srgb,var(--prihlt) 70%,var(--surf))
+    }
+    .titem .kick{font-size:var(--text-xs);color:var(--txm);text-transform:uppercase;letter-spacing:.08em}
+    .titem .body{font-size:var(--text-sm);margin-top:var(--s1)}
+    .status,.hint{
+      padding:var(--s3) var(--s4);border-radius:var(--rlg);
+      background:var(--surfoff);border:1px solid var(--bdr);
+      font-size:var(--text-sm);color:var(--txm)
+    }
+    .status strong,.hint strong{color:var(--tx)}
+    .hint{background:color-mix(in srgb,var(--prihlt) 40%,transparent);border-color:color-mix(in srgb,var(--pri) 10%,transparent)}
+    .footer-note{padding:0 var(--s2);font-size:var(--text-sm);color:var(--txm)}
+    mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+    .eq-render{max-width:100%;font-size:clamp(1.4rem,1rem + 2vw,2rem)}
+    /* install banner */
+    #installBanner{
+      display:none;align-items:center;gap:var(--s3);flex-wrap:wrap;
+      padding:var(--s3) var(--s4);border-radius:var(--rlg);
+      background:color-mix(in srgb,var(--prihlt) 60%,transparent);
+      border:1px solid color-mix(in srgb,var(--pri) 20%,transparent);
+      font-size:var(--text-sm)
+    }
+    #installBanner.show{display:flex}
+    #installBanner .msg{flex:1;min-width:0}
+    @media(min-width:900px){
+      .shell{grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);align-items:start}
+      .hero-grid{grid-template-columns:1.2fr .8fr;align-items:start}
+    }
+    @media(max-width:640px){
+      .stats,.ctrl-grid{grid-template-columns:1fr}
+      .eq-box{min-height:14rem}
+      .brand h1{font-size:clamp(1.4rem,6vw,2rem)}
+      .panel,.hero,.topbar{padding:var(--s4)}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+  <script>
+    window.MathJax={
+      tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},
+      svg:{fontCache:'global'}
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <!-- PWA install banner -->
+  <div id="installBanner">
+    <span class="msg">📲 <strong>ホーム画面に追加</strong> するとオフラインでも使えます。</span>
+    <button class="btn btn-primary" id="installBtn">インストール</button>
+    <button class="btn" id="dismissBanner">あとで</button>
+  </div>
+
+  <header class="card topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="11" y="9" width="42" height="46" rx="10"/>
+          <path d="M20 23h24M20 32h11M18 45c6-8 10-12 16-12 5 0 7 3 12 10"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Paper Math Audio Reader</h1>
+        <p>本文は音声・数式は画面に残す論文リーダー</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <button class="icon-btn" id="iosHint" aria-label="iPhoneインストール方法">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+      </button>
+      <button class="icon-btn" id="themeToggle" aria-label="テーマ切替">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- iOS hint modal -->
+  <div id="iosModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:none;place-items:center;padding:1rem">
+    <div class="card" style="max-width:360px;width:100%;padding:1.5rem;display:grid;gap:1rem">
+      <h2 class="section-title">iPhoneへのインストール方法</h2>
+      <ol style="padding-left:1.2rem;display:grid;gap:.5rem;font-size:var(--text-sm);color:var(--txm)">
+        <li><strong style="color:var(--tx)">Safari</strong> でこのページを開く（Chromeは不可）</li>
+        <li>画面下の <strong style="color:var(--tx)">共有ボタン</strong>（□↑）をタップ</li>
+        <li>メニューから <strong style="color:var(--tx)">「ホーム画面に追加」</strong> を選ぶ</li>
+        <li>右上の <strong style="color:var(--tx)">「追加」</strong> をタップして完了</li>
+      </ol>
+      <p class="hint">Androidは Chrome のメニュー →「アプリをインストール」または「ホーム画面に追加」から。</p>
+      <button class="btn btn-primary" id="closeModal">閉じる</button>
+    </div>
+  </div>
+
+  <section class="card hero">
+    <div class="hero-grid">
+      <div>
+        <p class="pill">Paper2Audio 風の読み心地</p>
+        <h2 class="section-title" style="font-family:var(--fd);font-size:var(--text-xl);line-height:1.05;margin-top:.5rem">数式を読ませず、本文だけを流す</h2>
+        <p class="lead" style="margin-top:.75rem">PDF またはテキストを読み込み、本文は自然な塊に分けて読み上げ、LaTeX 形式の数式は画面に大きく表示します。</p>
+        <div class="pill-row" style="margin-top:1rem">
+          <span class="pill">PDF / TXT / TeX</span>
+          <span class="pill">Equation on screen</span>
+          <span class="pill">Voice / Speed</span>
+          <span class="pill">PWA 対応</span>
+        </div>
+      </div>
+      <div class="hint">
+        <strong>数式精度について</strong><br>
+        PDF の数式抽出はファイルの作りに依存します。arXiv の HTML 由来テキストや LaTeX 区切り付き文章を貼ると精度が大きく上がります。
+      </div>
+    </div>
+  </section>
+
+  <main class="shell">
+    <section style="display:grid;gap:1rem">
+
+      <div class="card panel">
+        <div>
+          <h2 class="section-title">入力</h2>
+          <p class="subtle">ファイルを読み込むか、下に本文を貼り付けてください。</p>
+        </div>
+        <div class="upload-grid">
+          <label class="dropzone" for="paperFile">
+            <div>
+              <strong>論文ファイルを選択</strong>
+              <p class="subtle">PDF, TXT, MD, TEX, HTML を読み込みます。</p>
+            </div>
+            <div class="btn-row">
+              <span class="btn btn-primary">ファイルを開く</span>
+              <span class="btn">ドラッグ&amp;ドロップ可</span>
+            </div>
+          </label>
+          <input class="file-input" id="paperFile" type="file" accept=".pdf,.txt,.md,.tex,.html,.htm"/>
+          <div class="status" id="fileStatus"><strong>未読込</strong> テキストか PDF を読み込むと解析が始まります。</div>
+          <textarea id="sourceText" placeholder="ここに本文・arXiv HTML 由来テキスト・LaTeX 断片を貼り付けてもOK。&#10;&#10;例: The hidden state follows $dX_t = b(X_t)dt + \sigma(X_t)dW_t$."></textarea>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="analyzeBtn">解析してキューを作る</button>
+            <button class="btn" id="demoBtn">デモを読み込む</button>
+            <button class="btn" id="clearBtn">クリア</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div>
+          <h2 class="section-title">読み上げ設定</h2>
+          <p class="subtle">数式は既定で読み飛ばし、画面だけに表示します。</p>
+        </div>
+        <div class="ctrl-grid">
+          <div class="ctrl">
+            <label for="voiceSel">Voice</label>
+            <select id="voiceSel"></select>
+          </div>
+          <div class="ctrl">
+            <label for="eqMode">Equation handling</label>
+            <select id="eqMode">
+              <option value="onscreen">On screen only</option>
+              <option value="brief">Say "equation on screen"</option>
+              <option value="silent">Silent pause only</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label for="rateR">Reading speed <span id="rateV">1.00x</span></label>
+            <input id="rateR" type="range" min="0.75" max="1.35" step="0.05" value="1.00"/>
+          </div>
+          <div class="ctrl">
+            <label for="pauseR">Equation pause <span id="pauseV">2.4s</span></label>
+            <input id="pauseR" type="range" min="1.0" max="4.0" step="0.2" value="2.4"/>
+          </div>
+        </div>
+        <div class="transport">
+          <button class="btn btn-primary" id="playBtn">▶ Play</button>
+          <button class="btn" id="pauseBtn">⏸ Pause</button>
+          <button class="btn" id="resumeBtn">↩ Resume</button>
+          <button class="btn" id="stopBtn">⏹ Stop</button>
+          <button class="btn" id="prevBtn">⏮ Prev</button>
+          <button class="btn" id="nextBtn">⏭ Next</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Speech chunks</span><strong id="sc">0</strong></div>
+          <div class="stat"><span>Math blocks</span><strong id="mc">0</strong></div>
+          <div class="stat"><span>Now at</span><strong id="pos">0 / 0</strong></div>
+        </div>
+        <div class="status" id="pbStatus"><strong>待機中</strong> まず解析してから再生してください。</div>
+      </div>
+
+      <div class="card panel">
+        <div>
+          <h2 class="section-title">読み上げキュー</h2>
+          <p class="subtle">タップするとその位置へジャンプします。</p>
+        </div>
+        <div class="timeline" id="timeline"></div>
+      </div>
+    </section>
+
+    <aside class="eq-stage">
+      <div class="card panel">
+        <div>
+          <h2 class="section-title">数式表示</h2>
+          <p class="subtle">再生中の数式だけここに大きく表示されます。</p>
+        </div>
+        <div class="eq-box" id="eqBox">
+          <div class="ph">
+            <strong>Ready for math</strong>
+            <p>式が来たらここに表示されます。</p>
+          </div>
+        </div>
+        <div class="eq-meta">
+          <span id="eqLbl">No equation yet</span>
+          <span class="eq-chip" id="eqChip">On screen only</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <p class="footer-note">Tips: 英語論文は英語 voice を選ぶと自然、速度は 0.95x 前後が聞きやすいです。</p>
+</div>
+
+<script type="module">
+/* ─── PWA: manifest + service worker (inline, single-file) ─── */
+(function(){
+  const icons=[{
+    src:"data:image/svg+xml;base64,"+btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#01696f"/><rect x="33" y="27" width="126" height="138" rx="30" fill="none" stroke="#dce8e6" stroke-width="9"/><path d="M60 69h72M60 96h33M54 135c18-24 30-36 48-36 15 0 21 9 36 30" stroke="#dce8e6" stroke-width="9" stroke-linecap="round"/></svg>'),
+    sizes:"192x192",type:"image/svg+xml",purpose:"any maskable"
+  },{
+    src:"data:image/svg+xml;base64,"+btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#01696f"/><rect x="88" y="72" width="336" height="368" rx="72" fill="none" stroke="#dce8e6" stroke-width="24"/><path d="M160 184h192M160 256h88M144 360c48-64 80-96 128-96 40 0 56 24 96 80" stroke="#dce8e6" stroke-width="24" stroke-linecap="round"/></svg>'),
+    sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"
+  }];
+  const mf={
+    name:"Paper Math Audio Reader",short_name:"PaperReader",
+    description:"論文本文を音声で聴きながら、数式だけ画面に表示するリーダー",
+    start_url:"./",display:"standalone",orientation:"portrait-primary",
+    background_color:"#f7f6f2",theme_color:"#01696f",icons
+  };
+  const mfBlob=new Blob([JSON.stringify(mf)],{type:"application/json"});
+  const mfLink=document.createElement("link");
+  mfLink.rel="manifest";mfLink.href=URL.createObjectURL(mfBlob);
+  document.head.appendChild(mfLink);
+
+  const swSrc=`
+const CACHE="pmr-v2";
+const URLS=["./"];
+self.addEventListener("install",e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS)));
+  self.skipWaiting();
+});
+self.addEventListener("activate",e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener("fetch",e=>{
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));
+});`;
+  if("serviceWorker" in navigator){
+    const swBlob=new Blob([swSrc],{type:"text/javascript"});
+    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+  }
+})();
+
+/* ─── PDF.js ─── */
+import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs";
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
+
+/* ─── state ─── */
+const S={rawText:"",queue:[],idx:0,speaking:false,paused:false,stop:false,timer:null,voices:[],srcName:""};
+
+/* ─── dom refs ─── */
+const $=id=>document.getElementById(id);
+const el={
+  paperFile:$("paperFile"),src:$("sourceText"),analyze:$("analyzeBtn"),demo:$("demoBtn"),clear:$("clearBtn"),
+  voiceSel:$("voiceSel"),eqMode:$("eqMode"),rateR:$("rateR"),rateV:$("rateV"),pauseR:$("pauseR"),pauseV:$("pauseV"),
+  play:$("playBtn"),pause:$("pauseBtn"),resume:$("resumeBtn"),stop:$("stopBtn"),prev:$("prevBtn"),next:$("nextBtn"),
+  sc:$("sc"),mc:$("mc"),pos:$("pos"),pbStatus:$("pbStatus"),fileStatus:$("fileStatus"),
+  timeline:$("timeline"),eqBox:$("eqBox"),eqLbl:$("eqLbl"),eqChip:$("eqChip"),
+  themeToggle:$("themeToggle"),installBtn:$("installBtn"),dismissBanner:$("dismissBanner"),
+  installBanner:$("installBanner"),iosHint:$("iosHint"),iosModal:$("iosModal"),closeModal:$("closeModal")
+};
+
+/* ─── theme ─── */
+function setThemeIcon(t){
+  el.themeToggle.innerHTML=t==="dark"
+    ?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+    :'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+}
+(()=>{const t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);setThemeIcon(t);})();
+el.themeToggle.addEventListener("click",()=>{
+  const c=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";
+  const n=c==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",n);setThemeIcon(n);
+});
+
+/* ─── PWA install prompt ─── */
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredPrompt=e;
+  el.installBanner.classList.add("show");
+});
+el.installBtn.addEventListener("click",async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  el.installBanner.classList.remove("show");
+});
+el.dismissBanner.addEventListener("click",()=>el.installBanner.classList.remove("show"));
+el.iosHint.addEventListener("click",()=>{el.iosModal.style.display="grid"});
+el.closeModal.addEventListener("click",()=>{el.iosModal.style.display="none"});
+el.iosModal.addEventListener("click",e=>{if(e.target===el.iosModal)el.iosModal.style.display="none";});
+
+/* ─── helpers ─── */
+function setStatus(t,title,msg){t.innerHTML=`<strong>${title}</strong> ${msg}`;}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function detectLang(t){const jp=(t.match(/[ぁ-んァ-ン一-龯]/g)||[]).length,la=(t.match(/[A-Za-z]/g)||[]).length;return jp>la*.12?"ja-JP":"en-US";}
+function cleanTTS(t){
+  return t
+    .replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g,"")
+    .replace(/\((?:Fig|Eq|Sec|Prop|Thm|Def|Alg)\.\s*\d+[A-Za-z]?\)/g,"")
+    .replace(/\bFigs?\./g,m=>m.startsWith("Figs")?"figures":"figure")
+    .replace(/\bEqs?\./g,m=>m.startsWith("Eqs")?"equations":"equation")
+    .replace(/\bSec\./g,"section")
+    .replace(/\bi\.e\./g,"that is").replace(/\be\.g\./g,"for example")
+    .replace(/\bet al\./g,"and coauthors").replace(/\bvs\./g,"versus")
+    .replace(/https?:\/\/\S+/g,"")
+    .replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
+}
+function normalise(t){
+  return t
+    .replace(/\u00ad/g,"").replace(/ﬀ/g,"ff").replace(/ﬁ/g,"fi").replace(/ﬂ/g,"fl")
+    .replace(/\r/g,"").replace(/(\w)-\n(?=\w)/g,"$1")
+    .replace(/\n{3,}/g,"\n\n").replace(/[ \t]+\n/g,"\n").replace(/\n[ \t]+/g,"\n").trim();
+}
+function trimRefs(t){const m=t.match(/\n(?:references|bibliography)\n/i);return m?t.slice(0,m.index).trim():t;}
+function splitChunks(t){
+  const norm=t.replace(/\n{2,}/g," <P> ").replace(/\n/g," ").replace(/\s+/g," ").trim();
+  const pieces=norm
+    .split(/(?<=[.!?。！？;:])\s+(?=[A-Z0-9"'""''(\[]|<P>)/)
+    .flatMap(p=>p.split(/\s*<P>\s*/))
+    .map(s=>s.trim()).filter(Boolean);
+  const out=[];let cur="";
+  for(const p of pieces){const nx=cur?`${cur} ${p}`:p;if(nx.length>220&&cur){out.push(cur.trim());cur=p;}else cur=nx;}
+  if(cur.trim())out.push(cur.trim());
+  return out;
+}
+function parseMixed(text){
+  const re=/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\$)\$[^$\n]+?\$(?!\$))/g;
+  const parts=[];let li=0,m;
+  while((m=re.exec(text))!==null){
+    if(m.index>li)parts.push({type:"text",raw:text.slice(li,m.index)});
+    parts.push({type:"math",raw:m[0]});li=re.lastIndex;
+  }
+  if(li<text.length)parts.push({type:"text",raw:text.slice(li)});
+  const q=[];
+  for(const p of parts){
+    if(p.type==="math"){const r=p.raw.trim();if(r)q.push({type:"math",raw:r,preview:r.replace(/\s+/g," ").slice(0,120)});continue;}
+    const cl=cleanTTS(p.raw);if(!cl)continue;
+    splitChunks(cl).forEach(c=>{const cc=c.trim();if(cc.length>=2)q.push({type:"speech",raw:cc,preview:cc.slice(0,160)});});
+  }
+  return q;
+}
+
+/* ─── timeline ─── */
+function renderTimeline(){
+  el.timeline.innerHTML="";
+  if(!S.queue.length){el.timeline.innerHTML='<div class="status"><strong>まだ空です。</strong> 解析するとここに読み上げ順が並びます。</div>';return;}
+  S.queue.forEach((item,i)=>{
+    const b=document.createElement("button");
+    b.className=`titem${i===S.idx?" active":""}`;
+    b.innerHTML=`<div class="kick">${item.type==="math"?"Equation":"Speech"} · ${i+1}</div><div class="body">${esc(item.preview)}</div>`;
+    b.addEventListener("click",()=>jumpTo(i));
+    el.timeline.appendChild(b);
+  });
+  // scroll active into view
+  const active=el.timeline.querySelector(".titem.active");
+  if(active)active.scrollIntoView({block:"nearest"});
+}
+function updateHUD(){
+  el.sc.textContent=S.queue.filter(x=>x.type==="speech").length;
+  el.mc.textContent=S.queue.filter(x=>x.type==="math").length;
+  el.pos.textContent=`${S.queue.length?Math.min(S.idx+1,S.queue.length):0} / ${S.queue.length}`;
+  el.eqChip.textContent=el.eqMode.selectedOptions[0].textContent;
+}
+function resetEqBox(){
+  el.eqBox.innerHTML='<div class="ph"><strong>Ready for math</strong><p>式が来たらここに表示されます。</p></div>';
+  el.eqLbl.textContent="No equation yet";
+}
+async function renderEq(math){
+  el.eqBox.innerHTML=`<div class="eq-render">${esc(math)}</div>`;
+  el.eqLbl.textContent="Equation displayed";
+  if(window.MathJax?.typesetPromise)try{await window.MathJax.typesetPromise([el.eqBox]);}catch{}
+}
+
+/* ─── voices ─── */
+function populateVoices(){
+  const vs=speechSynthesis.getVoices().slice().sort((a,b)=>a.lang.localeCompare(b.lang)||a.name.localeCompare(b.name));
+  S.voices=vs;
+  const pref=vs.filter(v=>/en|ja/i.test(v.lang));
+  const use=pref.length?pref:vs;
+  el.voiceSel.innerHTML=use.map(v=>`<option value="${S.voices.indexOf(v)}">${esc(v.name)} · ${v.lang}</option>`).join("");
+  const best=use.find(v=>/en-US|en-GB|ja-JP/i.test(v.lang)&&/Siri|Google|Natural|Microsoft/i.test(v.name))||use[0];
+  if(best)el.voiceSel.value=S.voices.indexOf(best);
+}
+speechSynthesis.onvoiceschanged=populateVoices;populateVoices();
+function selVoice(){return S.voices[Number(el.voiceSel.value)]||null;}
+
+/* ─── queue build ─── */
+function buildQueue(text,name="input"){
+  const norm=trimRefs(normalise(text));
+  S.rawText=norm;S.srcName=name;
+  S.queue=parseMixed(norm);S.idx=0;
+  updateHUD();renderTimeline();resetEqBox();
+  setStatus(el.fileStatus,"解析完了",`${name} から ${S.queue.length} 個の要素を作成しました。`);
+  setStatus(el.pbStatus,"準備完了","Play を押すと読み上げを開始します。");
+}
+
+/* ─── PDF extraction ─── */
+async function extractPdf(file){
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  const pages=[];
+  for(let n=1;n<=pdf.numPages;n++){
+    const page=await pdf.getPage(n);
+    const cont=await page.getTextContent();
+    const items=cont.items
+      .map(it=>({str:it.str,x:it.transform[4],y:it.transform[5]}))
+      .sort((a,b)=>Math.abs(b.y-a.y)>2?b.y-a.y:a.x-b.x);
+    const lines=[];
+    for(const it of items){
+      const l=lines[lines.length-1];
+      if(!l||Math.abs(l.y-it.y)>2.4)lines.push({y:it.y,ps:[it.str]});
+      else l.ps.push(it.str);
+    }
+    pages.push(lines.map(l=>l.ps.join(" ").replace(/\s+/g," ").trim()).filter(Boolean).join("\n"));
+  }
+  return pages.join("\n\n");
+}
+
+/* ─── playback ─── */
+function cancel(){S.stop=true;S.paused=false;clearTimeout(S.timer);speechSynthesis.cancel();}
+function pausePb(){S.paused=true;clearTimeout(S.timer);speechSynthesis.pause();setStatus(el.pbStatus,"一時停止","Resume で続きから再開します。");}
+function resumePb(){
+  if(!S.queue.length)return;
+  if(speechSynthesis.paused){S.paused=false;speechSynthesis.resume();setStatus(el.pbStatus,"再開","読み上げを続けています。");return;}
+  if(!S.speaking){S.paused=false;S.stop=false;speak();}
+}
+function jumpTo(i){cancel();S.idx=Math.max(0,Math.min(i,S.queue.length-1));S.stop=false;S.speaking=false;updateHUD();renderTimeline();speak();}
+function moveRel(d){if(!S.queue.length)return;jumpTo(Math.max(0,Math.min(S.idx+d,S.queue.length-1)));}
+function advance(){
+  S.idx++;
+  if(S.idx>=S.queue.length){S.speaking=false;setStatus(el.pbStatus,"再生終了","キューの最後まで読み終えました。");updateHUD();renderTimeline();return;}
+  updateHUD();renderTimeline();speak();
+}
+function sayUtterance(text,lang){
+  return new Promise((res,rej)=>{
+    const u=new SpeechSynthesisUtterance(text);
+    const v=selVoice();const l=v?.lang||lang||detectLang(text);
+    if(v)u.voice=v;u.lang=l;u.rate=Number(el.rateR.value);u.pitch=/ja/i.test(l)?1.0:.98;
+    u.onend=res;u.onerror=rej;
+    speechSynthesis.speak(u);
+  });
+}
+async function handleMath(item){
+  await renderEq(item.raw);
+  const mode=el.eqMode.value,ms=Number(el.pauseR.value)*1000;
+  if(mode==="brief")try{await sayUtterance("Equation on screen.","en-US");}catch{}
+  await new Promise(r=>{S.timer=setTimeout(r,ms);});
+}
+async function speak(){
+  if(!S.queue.length||S.idx>=S.queue.length||S.paused)return;
+  S.stop=false;S.speaking=true;updateHUD();renderTimeline();
+  const item=S.queue[S.idx];
+  if(item.type==="speech"){
+    setStatus(el.pbStatus,"読み上げ中",item.preview);
+    try{await sayUtterance(item.raw,detectLang(item.raw));}
+    catch{setStatus(el.pbStatus,"音声エラー","別の Voice を試してください。");S.speaking=false;return;}
+  } else {
+    setStatus(el.pbStatus,"数式表示","数式を画面に表示しています。");
+    await handleMath(item);
+  }
+  if(!S.stop&&!S.paused)advance();
+}
+
+/* ─── controls ─── */
+el.rateR.addEventListener("input",()=>el.rateV.textContent=`${Number(el.rateR.value).toFixed(2)}x`);
+el.pauseR.addEventListener("input",()=>el.pauseV.textContent=`${Number(el.pauseR.value).toFixed(1)}s`);
+el.eqMode.addEventListener("change",updateHUD);
+el.play.addEventListener("click",()=>{
+  if(!S.queue.length){setStatus(el.pbStatus,"未解析","先に解析してキューを作成してください。");return;}
+  cancel();S.stop=false;S.paused=false;S.idx=0;updateHUD();renderTimeline();speak();
+});
+el.pause.addEventListener("click",pausePb);
+el.resume.addEventListener("click",resumePb);
+el.stop.addEventListener("click",()=>{cancel();S.speaking=false;setStatus(el.pbStatus,"停止","再生を止めました。");});
+el.prev.addEventListener("click",()=>moveRel(-1));
+el.next.addEventListener("click",()=>moveRel(1));
+el.analyze.addEventListener("click",()=>{
+  const t=el.src.value.trim();
+  if(!t){setStatus(el.fileStatus,"入力待ち","ファイルを読み込むか、テキストを貼ってください。");return;}
+  buildQueue(t,S.srcName||"manual input");
+});
+el.demo.addEventListener("click",()=>{
+  const demo=`We study a continuous-discrete filtering problem. The hidden state follows the stochastic differential equation
+$$dX_t = b(X_t)\\,dt + \\sigma(X_t)\\,dW_t.$$
+At observation times, we receive noisy measurements and update the posterior distribution. In this app, the narrative part is spoken naturally, while equations are kept on screen.
+We next define the innovation process by \\(I_k = Y_k - h(X_{t_k})\\). Under suitable assumptions, the forecast density evolves according to the Fokker--Planck equation.
+$$\\partial_t p_t = -\\nabla \\cdot (b p_t) + \\frac{1}{2} \\sum_{i,j} \\partial_{ij}\\bigl((\\sigma\\sigma^\\top)_{ij} p_t\\bigr).$$
+The projection filter approximates this density on a statistical manifold. The key idea is simple: listen to the prose, and look at the screen only when a formula matters.`;
+  el.src.value=demo;buildQueue(demo,"demo");
+});
+el.clear.addEventListener("click",()=>{
+  cancel();el.src.value="";S.rawText="";S.queue=[];S.idx=0;
+  updateHUD();renderTimeline();resetEqBox();
+  setStatus(el.fileStatus,"クリア","入力を消去しました。");
+  setStatus(el.pbStatus,"待機中","新しい論文を読み込んでください。");
+});
+el.paperFile.addEventListener("change",async e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  cancel();setStatus(el.fileStatus,"読込中",`${f.name} を解析しています…`);
+  try{
+    const t=/pdf$/i.test(f.name)?await extractPdf(f):await f.text();
+    S.srcName=f.name;el.src.value=t;buildQueue(t,f.name);
+  }catch{setStatus(el.fileStatus,"読込失敗","このファイルは解析できませんでした。");}
+});
+["dragenter","dragover"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+["dragleave","drop"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+document.querySelector(".dropzone").addEventListener("drop",e=>{
+  const f=e.dataTransfer.files?.[0];if(!f)return;
+  el.paperFile.files=e.dataTransfer.files;el.paperFile.dispatchEvent(new Event("change"));
+});
+window.addEventListener("beforeunload",()=>speechSynthesis.cancel());
+updateHUD();renderTimeline();
+el.rateV.textContent=`${Number(el.rateR.value).toFixed(2)}x`;
+el.pauseV.textContent=`${Number(el.pauseR.value).toFixed(1)}s`;
+</script>
+</body>
+</html>
